@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Özgüler Kolektif — Parfüm İstek Listesi</title>
+  <style>
+    :root {
+      --bg: #0f0e0d;
+      --surface: #181614;
+      --surface-2: #221f1c;
+      --border: #352f29;
+      --text: #f3eee8;
+      --muted: #a69c90;
+      --accent: #d4af6a;
+      --accent-hover: #e3c283;
+      --danger: #d96b6b;
+      --success: #58b382;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1f1b17 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 14, 13, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: 0.18s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #16130f;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(217, 107, 107, 0.45);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger:hover {
+      background: rgba(217, 107, 107, 0.12);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .hero-desc {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      min-height: 22px;
+    }
+
+    .feedback.ok {
+      color: var(--success);
+    }
+
+    .feedback.err {
+      color: var(--danger);
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .admin-panel.active {
+      display: block;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .admin-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .admin-controls input {
+      max-width: 320px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-pending {
+      background: rgba(212, 175, 106, 0.16);
+      color: var(--accent);
+    }
+
+    .badge-done {
+      background: rgba(88, 179, 130, 0.16);
+      color: var(--success);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .modal h2 {
+      margin: 0 0 16px;
+      font-size: 1.25rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    footer {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px 36px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <span class="brand-title">Özgüler Kolektif</span>
+        <span class="brand-sub">Özel Parfüm İstek Defteri</span>
+      </div>
+      <div class="nav-actions">
+        <button id="openLoginBtn" type="button">Yönetici Girişi</button>
+        <button id="logoutBtn" type="button" style="display: none;">Çıkış Yap</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="requestSection">
+      <h1 class="hero-title">Parfüm İsteği Bırak</h1>
+      <p class="hero-desc">
+        Aradığın parfümün markasını, modelini ve adını yaz. Gönderilen istekler yalnızca
+        <strong>Özgüler Kolektif</strong> yöneticisi tarafından görüntülenir.
+      </p>
+
+      <form id="requestForm">
+        <div class="form-grid">
+          <div>
+            <label for="requesterName">İsim</label>
+            <input id="requesterName" name="name" type="text" required placeholder="Örn. Emre Kaya" />
+          </div>
+          <div>
+            <label for="perfumeBrand">Parfüm Markası</label>
+            <input id="perfumeBrand" name="brand" type="text" required placeholder="Örn. Maison Francis Kurkdjian" />
+          </div>
+          <div>
+            <label for="perfumeModel">Parfüm Modeli</label>
+            <input id="perfumeModel" name="model" type="text" required placeholder="Örn. Baccarat Rouge 540" />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <div id="formFeedback" class="feedback" aria-live="polite"></div>
+          <button type="submit" class="btn-primary">İsteği Gönder</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card admin-panel" id="adminPanel">
+      <div class="admin-header">
+        <div>
+          <h2 style="margin: 0 0 4px;">Yönetici Paneli</h2>
+          <div class="brand-sub" id="adminStats">Toplam 0 istek</div>
+        </div>
+      </div>
+
+      <div class="admin-controls">
+        <input id="searchInput" type="search" placeholder="İsim, marka veya model ara..." />
+        <button id="clearAllBtn" type="button" class="btn-danger">Tümünü Sil</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>İsim</th>
+              <th>Marka</th>
+              <th>Model</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal">
+      <h2 id="loginTitle">Yönetici Girişi</h2>
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminEmail">E-posta</label>
+          <input id="adminEmail" type="email" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Şifre</label>
+          <input id="adminPassword" type="password" required autocomplete="current-password" />
+        </div>
+        <div id="loginFeedback" class="feedback" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button type="button" id="closeLoginBtn">İptal</button>
+          <button type="submit" class="btn-primary">Giriş Yap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <span>© Özgüler Kolektif</span>
+    <span>Yerel depolama modu aktif (farklı cihazlardan toplama için veritabanı bağlanmalıdır)</span>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "ozguler_kolektif_requests_v1";
+    const AUTH_KEY = "ozguler_kolektif_admin_auth_v1";
+    const ADMIN_EMAIL = "ozguler.sarp@gmail.com";
+    const ADMIN_PASS = "Budane2009!";
+
+    const requestForm = document.getElementById("requestForm");
+    const formFeedback = document.getElementById("formFeedback");
+    const adminPanel = document.getElementById("adminPanel");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginModal = document.getElementById("loginModal");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+    const loginForm = document.getElementById("loginForm");
+    const loginFeedback = document.getElementById("loginFeedback");
+    const searchInput = document.getElementById("searchInput");
+    const requestsTbody = document.getElementById("requestsTbody");
+    const adminStats = document.getElementById("adminStats");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    function loadRequests() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRequests(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function isAuthenticated() {
+      return sessionStorage.getItem(AUTH_KEY) === "1";
+    }
+
+    function setAuthenticated(val) {
+      if (val) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+      } else {
+        sessionStorage.removeItem(AUTH_KEY);
+      }
+      syncAuthUI();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&")
+        .replaceAll("<", "<")
+        .replaceAll(">", ">")
+        .replaceAll('"', """)
+        .replaceAll("'", "'");
+    }
+
+    function formatDate(iso) {
+      try {
+        return new Date(iso).toLocaleString("tr-TR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function renderAdminTable() {
+      if (!isAuthenticated()) return;
+      const query = searchInput.value.trim().toLowerCase();
+      const all = loadRequests();
+      const filtered = all.filter((item) =>
+        [item.name, item.brand, item.model].some((v) =>
+          String(v || "").toLowerCase().includes(query)
+        )
+      );
+
+      adminStats.textContent = `Toplam ${all.length} istek (${filtered.length} gösteriliyor)`;
+
+      if (filtered.length === 0) {
+        requestsTbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted); text-align: center;">Gösterilecek istek bulunamadı.</td></tr>`;
+        return;
+      }
+
+      requestsTbody.innerHTML = filtered
+        .map((item) => {
+          const done = item.status === "done";
+          return `
+            <tr data-id="${escapeHtml(item.id)}">
+              <td>${escapeHtml(item.name)}</td>
+              <td>${escapeHtml(item.brand)}</td>
+              <td>${escapeHtml(item.model)}</td>
+              <td>${escapeHtml(formatDate(item.createdAt))}</td>
+              <td>
+                <span class="badge ${done ? "badge-done" : "badge-pending"}">
+                  ${done ? "Tamamlandı" : "Bekliyor"}
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn-sm" data-action="toggle">
+                    ${done ? "Bekliyor Yap" : "Tamamlandı"}
+                  </button>
+                  <button type="button" class="btn-danger" data-action="delete">Sil</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function syncAuthUI() {
+      const authed = isAuthenticated();
+      adminPanel.classList.toggle("active", authed);
+      openLoginBtn.style.display = authed ? "none" : "inline-flex";
+      logoutBtn.style.display = authed ? "inline-flex" : "none";
+      if (authed) renderAdminTable();
+    }
+
+    requestForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("requesterName").value.trim();
+      const brand = document.getElementById("perfumeBrand").value.trim();
+      const model = document.getElementById("perfumeModel").value.trim();
+
+      if (!name || !brand || !model) {
+        formFeedback.textContent = "Lütfen isim, marka ve model alanlarını doldur.";
+        formFeedback.className = "feedback err";
+        return;
+      }
+
+      const items = loadRequests();
+      items.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        brand,
+        model,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      });
+      saveRequests(items);
+
+      requestForm.reset();
+      formFeedback.textContent = "İsteğin kaydedildi. Yalnızca yönetici görebilir.";
+      formFeedback.className = "feedback ok";
+
+      if (isAuthenticated()) renderAdminTable();
+    });
+
+    openLoginBtn.addEventListener("click", () => {
+      loginFeedback.textContent = "";
+      loginForm.reset();
+      loginModal.classList.add("active");
+      document.getElementById("adminEmail").focus();
+    });
+
+    closeLoginBtn.addEventListener("click", () => {
+      loginModal.classList.remove("active");
+    });
+
+    loginModal.addEventListener("click", (e) => {
+      if (e.target === loginModal) loginModal.classList.remove("active");
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPassword").value;
+
+      if (email === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
+        loginModal.classList.remove("active");
+        setAuthenticated(true);
+      } else {
+        loginFeedback.textContent = "E-posta veya şifre hatalı.";
+        loginFeedback.className = "feedback err";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      setAuthenticated(false);
+    });
+
+    searchInput.addEventListener("input", renderAdminTable);
+
+    requestsTbody.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const row = btn.closest("tr");
+      const id = row?.dataset.id;
+      if (!id) return;
+
+      const action = btn.dataset.action;
+      let items = loadRequests();
+
+      if (action === "delete") {
+        items = items.filter((item) => item.id !== id);
+      } else if (action === "toggle") {
+        items = items.map((item) =>
+          item.id === id
+            ? { ...item, status: item.status === "done" ? "pending" : "done" }
+            : item
+        );
+      }
+
+      saveRequests(items);
+      renderAdminTable();
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (!confirm("Tüm istekleri silmek istediğine emin misin?")) return;
+      saveRequests([]);
+      renderAdminTable();
+    });
+
+    syncAuthUI();
+  </script>
+</body>
+</html>
